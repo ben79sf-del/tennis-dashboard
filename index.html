@@ -1923,11 +1923,11 @@ async function gradeResult(cacheIdx, result, selectEl) {
     // Push via fetch to a write endpoint
     // Since worker is read-only, we use GitHub API directly with token
     // Store token in sessionStorage (user sets it once per session)
-    let token = sessionStorage.getItem('gh_token');
+    let token = localStorage.getItem('gh_token');
     if (!token) {
-      token = prompt('Enter your GitHub token to save grades (stored in session only):');
+      token = prompt('Enter your GitHub token to save grades (remembered on this device):');
       if (!token) return;
-      sessionStorage.setItem('gh_token', token);
+      localStorage.setItem('gh_token', token);
     }
 
     const resp = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
@@ -1947,7 +1947,7 @@ async function gradeResult(cacheIdx, result, selectEl) {
     } else {
       console.error('Failed to save grade:', resp.status);
       if (resp.status === 401) {
-        sessionStorage.removeItem('gh_token');
+        localStorage.removeItem('gh_token');
         alert('Token invalid — please try again');
       }
     }
