@@ -1864,8 +1864,8 @@ async function autoLoadGist() {
     document.getElementById('header-sub').textContent = 'Loading latest predictions...';
 
     // Fetch via Cloudflare Worker — token stays private server-side, no CORS issues
-    const WORKER_URL = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
-    const resp = await fetch(WORKER_URL + '?type=predictions&t=' + Date.now(), { cache: 'no-store' });
+    const PREDICTIONS_URL = 'https://gist.githubusercontent.com/ben79sf-del/baba7b8ef46bdbd50881c55f909b8f31/raw/predictions.csv';
+    const resp = await fetch(PREDICTIONS_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!resp.ok) throw new Error(`Worker returned ${resp.status}`);
     const text = await resp.text();
     if (!text.includes('player_a')) throw new Error('Invalid CSV');
@@ -1944,7 +1944,6 @@ async function gradeResult(cacheIdx, result, selectEl) {
   // Push to Gist
   try {
     const GIST_ID = 'c7583b9cf49b20df969548765e2d3acb';
-    const WORKER  = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
 
     // Rebuild CSV from cache
     const headers = 'Date,Matchup,Tournament,Surface,Tour,Bet_Type,Lean,Confidence,Odds,Line,Bookmaker,Stake,Result,PnL_Units,Notes';
@@ -2004,8 +2003,8 @@ let pnlChart = null;
 
 async function loadResults() {
   try {
-    const WORKER = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
-    const resp = await fetch(WORKER + '?type=results&t=' + Date.now(), { cache: 'no-store' });
+    const RESULTS_URL = 'https://gist.githubusercontent.com/ben79sf-del/c7583b9cf49b20df969548765e2d3acb/raw/tennis_results.csv';
+    const resp = await fetch(RESULTS_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!resp.ok) throw new Error('Results fetch failed');
     const text = await resp.text();
     // Accept any CSV with content
