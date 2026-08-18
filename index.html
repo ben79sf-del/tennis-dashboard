@@ -920,6 +920,101 @@
   <!-- UPLOAD ZONE (hidden - using header button instead) -->
   <div class="upload-zone" id="upload-zone" style="display:none"></div>
 
+  <!-- RESULTS TRACKER (moved to top) -->
+  <div id="results-section">
+    <div class="section-header">
+      <div class="section-title">📊 RESULTS TRACKER</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted)" id="results-last-updated"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="results-stats">
+      <div class="r-stat"><div class="r-stat-val" id="rs-graded" style="color:var(--accent2)">0</div><div class="r-stat-label">Graded</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-wins" style="color:#4ade80">0</div><div class="r-stat-label">Wins</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-losses" style="color:#f87171">0</div><div class="r-stat-label">Losses</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-pushes" style="color:#facc15">0</div><div class="r-stat-label">Pushes</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-winrate" style="color:var(--accent)">—</div><div class="r-stat-label">Win Rate</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-pnl">—</div><div class="r-stat-label">P&L ($)</div></div>
+      <div class="r-stat"><div class="r-stat-val" id="rs-pending" style="color:#facc15">0</div><div class="r-stat-label">Pending</div></div>
+    </div>
+
+    <!-- P&L Chart -->
+    <div class="pnl-chart-wrap">
+      <div class="pnl-chart-title">Cumulative P&L ($)</div>
+      <canvas id="pnl-chart" height="70"></canvas>
+    </div>
+
+    <!-- Market Breakdown (existing 4 cards) -->
+    <div class="results-breakdown" id="results-breakdown"></div>
+
+    <!-- Results by Play Type table -->
+    <div style="margin:24px 0 8px">
+      <div class="section-title" style="font-size:12px;margin-bottom:12px">📋 RESULTS BY PLAY TYPE</div>
+      <div class="results-table-wrap">
+        <table class="results-table" id="playtype-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Graded</th>
+              <th>W</th>
+              <th>L</th>
+              <th>P</th>
+              <th>Win%</th>
+              <th>P&L</th>
+            </tr>
+          </thead>
+          <tbody id="playtype-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Daily Breakdown table -->
+    <div style="margin:24px 0 8px">
+      <div class="section-title" style="font-size:12px;margin-bottom:12px">📅 LAST 24 HOURS &amp; DAILY BREAKDOWN</div>
+      <div class="results-table-wrap">
+        <table class="results-table" id="daily-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Graded</th>
+              <th>W</th>
+              <th>L</th>
+              <th>P</th>
+              <th>Win%</th>
+              <th>P&L</th>
+            </tr>
+          </thead>
+          <tbody id="daily-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pending / Settled table -->
+    <div class="results-table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Matchup</th>
+            <th>Tournament</th>
+            <th>Type</th>
+            <th>Lean</th>
+            <th>Conf</th>
+            <th>Odds</th>
+            <th>Line</th>
+            <th>Stake</th>
+            <th>P&L</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+      <div id="results-empty" style="text-align:center;padding:40px;font-family:var(--font-mono);font-size:12px;color:var(--muted);display:none">
+        No results yet — they will appear here once today's picks are graded
+      </div>
+    </div>
+  </div>
+
   <!-- STATS BAR -->
   <div class="stats-bar" id="stats-bar" style="display:none">
     <div class="stat-card" style="--accent-line:var(--accent)">
@@ -948,7 +1043,7 @@
     </div>
   </div>
 
-  <!-- VALUE PICKS -->
+  <!-- VALUE PICKS (moved below results) -->
   <div id="value-picks">
     <div class="value-picks-header">
       <div>
@@ -983,59 +1078,6 @@
   <!-- MATCH GRID -->
   <div id="match-grid"></div>
   <div id="no-results">No matches found</div>
-
-    <!-- RESULTS TRACKER -->
-  <div id="results-section">
-    <div class="section-header">
-      <div class="section-title">📊 RESULTS TRACKER</div>
-      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted)" id="results-last-updated"></div>
-    </div>
-
-    <!-- Stats -->
-    <div class="results-stats">
-      <div class="r-stat"><div class="r-stat-val" id="rs-graded" style="color:var(--accent2)">0</div><div class="r-stat-label">Graded</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-wins" style="color:#4ade80">0</div><div class="r-stat-label">Wins</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-losses" style="color:#f87171">0</div><div class="r-stat-label">Losses</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-pushes" style="color:#facc15">0</div><div class="r-stat-label">Pushes</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-winrate" style="color:var(--accent)">—</div><div class="r-stat-label">Win Rate</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-pnl">—</div><div class="r-stat-label">P&L</div></div>
-      <div class="r-stat"><div class="r-stat-val" id="rs-pending" style="color:#facc15">0</div><div class="r-stat-label">Pending</div></div>
-    </div>
-
-    <!-- P&L Chart -->
-    <div class="pnl-chart-wrap">
-      <div class="pnl-chart-title">Cumulative P&L (units)</div>
-      <canvas id="pnl-chart" height="70"></canvas>
-    </div>
-
-    <!-- Market Breakdown -->
-    <div class="results-breakdown" id="results-breakdown"></div>
-
-    <!-- Table -->
-    <div class="results-table-wrap">
-      <table class="results-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Matchup</th>
-            <th>Tournament</th>
-            <th>Type</th>
-            <th>Lean</th>
-            <th>Conf</th>
-            <th>Odds</th>
-            <th>Line</th>
-            <th>Stake</th>
-            <th>P&L</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody id="results-tbody"></tbody>
-      </table>
-      <div id="results-empty" style="text-align:center;padding:40px;font-family:var(--font-mono);font-size:12px;color:var(--muted);display:none">
-        No results yet — they will appear here once today's picks are graded
-      </div>
-    </div>
-  </div>
 
 <footer>
     <span>TENNIS MODEL v1.0 — Walk-forward XGBoost + Surface Elo</span>
@@ -1821,10 +1863,10 @@ async function autoLoadGist() {
   try {
     document.getElementById('header-sub').textContent = 'Loading latest predictions...';
 
-    // Fetch directly from GitHub Gist raw URL — no proxy needed
-    const PREDICTIONS_URL = 'https://gist.githubusercontent.com/ben79sf-del/baba7b8ef46bdbd50881c55f909b8f31/raw/predictions.csv';
-    const resp = await fetch(PREDICTIONS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!resp.ok) throw new Error(`Gist returned ${resp.status}`);
+    // Fetch via Cloudflare Worker — token stays private server-side, no CORS issues
+    const WORKER_URL = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
+    const resp = await fetch(WORKER_URL + '?type=predictions&t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error(`Worker returned ${resp.status}`);
     const text = await resp.text();
     if (!text.includes('player_a')) throw new Error('Invalid CSV');
 
@@ -1902,6 +1944,7 @@ async function gradeResult(cacheIdx, result, selectEl) {
   // Push to Gist
   try {
     const GIST_ID = 'c7583b9cf49b20df969548765e2d3acb';
+    const WORKER  = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
 
     // Rebuild CSV from cache
     const headers = 'Date,Matchup,Tournament,Surface,Tour,Bet_Type,Lean,Confidence,Odds,Line,Bookmaker,Stake,Result,PnL_Units,Notes';
@@ -1923,11 +1966,11 @@ async function gradeResult(cacheIdx, result, selectEl) {
     // Push via fetch to a write endpoint
     // Since worker is read-only, we use GitHub API directly with token
     // Store token in sessionStorage (user sets it once per session)
-    let token = localStorage.getItem('gh_token');
+    let token = sessionStorage.getItem('gh_token');
     if (!token) {
-      token = prompt('Enter your GitHub token to save grades (remembered on this device):');
+      token = prompt('Enter your GitHub token to save grades (stored in session only):');
       if (!token) return;
-      localStorage.setItem('gh_token', token);
+      sessionStorage.setItem('gh_token', token);
     }
 
     const resp = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
@@ -1947,7 +1990,7 @@ async function gradeResult(cacheIdx, result, selectEl) {
     } else {
       console.error('Failed to save grade:', resp.status);
       if (resp.status === 401) {
-        localStorage.removeItem('gh_token');
+        sessionStorage.removeItem('gh_token');
         alert('Token invalid — please try again');
       }
     }
@@ -1961,9 +2004,8 @@ let pnlChart = null;
 
 async function loadResults() {
   try {
-    // Fetch directly from GitHub Gist raw URL — no proxy needed
-    const RESULTS_URL = 'https://gist.githubusercontent.com/ben79sf-del/c7583b9cf49b20df969548765e2d3acb/raw/tennis_results.csv';
-    const resp = await fetch(RESULTS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const WORKER = 'https://tennis-gist-proxy.ben79sf.workers.dev/';
+    const resp = await fetch(WORKER + '?type=results&t=' + Date.now(), { cache: 'no-store' });
     if (!resp.ok) throw new Error('Results fetch failed');
     const text = await resp.text();
     // Accept any CSV with content
@@ -2099,7 +2141,63 @@ function renderResults(results) {
     });
   }
 
-  // ── Table helpers ─────────────────────────────────────────────────────────────
+  // ── Results by Play Type table ───────────────────────────────────────────
+  const playTypes = [...new Set(results.map(r => r.bet_type || r.Bet_Type || '—'))].sort();
+  const ptBody = document.getElementById('playtype-tbody');
+  if (ptBody) {
+    ptBody.innerHTML = playTypes.map(pt => {
+      const sub = results.filter(r => (r.bet_type||r.Bet_Type) === pt && r.result && r.result !== 'PENDING');
+      if (!sub.length) return '';
+      const w = sub.filter(r => r.result === 'WIN').length;
+      const l = sub.filter(r => r.result === 'LOSS').length;
+      const p = sub.filter(r => r.result === 'PUSH').length;
+      const winPct = (sub.length - p) > 0 ? ((w/(sub.length-p))*100).toFixed(1)+'%' : '—';
+      const pnl = sub.reduce((s,r) => s + (calcPnL(r)||0), 0);
+      const pnlC = pnl > 0 ? '#4ade80' : pnl < 0 ? '#f87171' : 'var(--text)';
+      const pnlS = (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(0);
+      return `<tr>
+        <td><span class="r-type ${({'MONEYLINE':'r-ml','TOTAL':'r-tot','HANDICAP':'r-hc','BREAK':'r-brk'}[pt]||'r-ml')}">${({'MONEYLINE':'ML','TOTAL':'TOTAL','HANDICAP':'HC','BREAK':'BREAK'}[pt]||pt)}</span></td>
+        <td style="font-family:var(--font-mono)">${sub.length}</td>
+        <td style="color:#4ade80;font-family:var(--font-mono)">${w}</td>
+        <td style="color:#f87171;font-family:var(--font-mono)">${l}</td>
+        <td style="color:#facc15;font-family:var(--font-mono)">${p}</td>
+        <td style="font-family:var(--font-mono);color:var(--accent)">${winPct}</td>
+        <td style="font-family:var(--font-mono);color:${pnlC};font-weight:600">${pnlS}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Daily Breakdown table ────────────────────────────────────────────────
+  const byDay = {};
+  results.forEach(r => {
+    const d = r.date || r.Date || '—';
+    if (!byDay[d]) byDay[d] = [];
+    byDay[d].push(r);
+  });
+  const sortedDays = Object.keys(byDay).sort((a,b) => b.localeCompare(a));
+  const dailyBody = document.getElementById('daily-tbody');
+  if (dailyBody) {
+    dailyBody.innerHTML = sortedDays.map((day, idx) => {
+      const sub = byDay[day].filter(r => r.result && r.result !== 'PENDING');
+      const w = sub.filter(r => r.result === 'WIN').length;
+      const l = sub.filter(r => r.result === 'LOSS').length;
+      const p = sub.filter(r => r.result === 'PUSH').length;
+      const winPct = (sub.length - p) > 0 ? ((w/(sub.length-p))*100).toFixed(1)+'%' : '—';
+      const pnl = sub.reduce((s,r) => s + (calcPnL(r)||0), 0);
+      const pnlC = pnl > 0 ? '#4ade80' : pnl < 0 ? '#f87171' : 'var(--text)';
+      const pnlS = sub.length ? ((pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(0)) : '—';
+      const isLatest = idx === 0;
+      return `<tr style="${isLatest ? 'background:rgba(74,222,128,0.04)' : ''}">
+        <td style="font-family:var(--font-mono);font-size:11px">${day}${isLatest ? ' <span style="color:#4ade80;font-size:9px">● latest</span>' : ''}</td>
+        <td style="font-family:var(--font-mono)">${sub.length}</td>
+        <td style="color:#4ade80;font-family:var(--font-mono)">${w}</td>
+        <td style="color:#f87171;font-family:var(--font-mono)">${l}</td>
+        <td style="color:#facc15;font-family:var(--font-mono)">${p}</td>
+        <td style="font-family:var(--font-mono);color:var(--accent)">${winPct}</td>
+        <td style="font-family:var(--font-mono);color:${pnlC};font-weight:600">${pnlS}</td>
+      </tr>`;
+    }).join('');
+  }────
   const typeCls   = { MONEYLINE:'r-ml', TOTAL:'r-tot', HANDICAP:'r-hc', BREAK:'r-brk' };
   const typeLabel = { MONEYLINE:'ML', TOTAL:'TOTAL', HANDICAP:'HC', BREAK:'BREAK' };
   const confCls   = { HIGH:'r-high', MED:'r-med', LOW:'r-low' };
