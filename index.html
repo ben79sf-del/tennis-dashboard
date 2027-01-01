@@ -42,7 +42,7 @@ function parse(t){const rows=[];let row=[],f='',q=false;
 async function get(u){const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;return parse(await r.text())}
 const table=(h,rows)=>rows.length?'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.join('')+'</table>':'<table><tr><td class="dim">Nothing yet</td></tr></table>';
 const when=s=>new Date(s).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-const pick=(p,e)=>p?`<span class="${+e>=0.05?'edge':'dim'}">${esc(p)} ${(100*e).toFixed(0)}%</span>`:'<span class="dim">no line</span>';
+const pick=(p,e)=>e==='skip'?'<span class="dim">—</span>':p?`<span class="${+e>=0.05?'edge':'dim'}">${esc(p)} ${(100*e).toFixed(0)}%</span>`:'<span class="dim">no line</span>';
 function draw(){
  const f=x=>tour=='ALL'||x.tour==tour;
  document.getElementById('preds').innerHTML=table(['Start','Event','Match','Model win','Fair odds','Market odds','Fair hcp','Fair total','Moneyline / edge','Handicap / edge','Total / edge'],
