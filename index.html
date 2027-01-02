@@ -15,6 +15,8 @@ th{color:var(--dim);font-size:11px;text-transform:uppercase}
 .edge{color:var(--lime);font-weight:600}.WIN{color:var(--green)}.LOSS{color:var(--red)}
 button{background:none;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer}
 button.on{border-color:var(--lime);color:var(--lime)}
+select,input{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+select.WIN{color:var(--green)}select.LOSS{color:var(--red)}#edit{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -24,13 +26,39 @@ button.on{border-color:var(--lime);color:var(--lime)}
 <p><button data-t="ALL" class="on">All</button> <button data-t="ATP">ATP</button> <button data-t="WTA">WTA</button></p>
 <h2>Upcoming matches</h2><div class="box" id="preds"></div>
 <h2>Paper results by market ($30 flat)</h2><div class="box" id="summary"></div>
-<h2>Bet log</h2><div class="box" id="log"></div>
+<h2>Bet log</h2><div id="edit"></div><div class="box" id="log"></div>
 <p class="dim">Match data: Min Maxxxer / Tennis Odds Actor (CC BY 4.0) and Jeff Sackmann (CC BY-NC-SA 4.0). Times are shown in your local time.</p>
 <script>
 const G='https://gist.githubusercontent.com/ben79sf-del/';
 const PRED=G+'baba7b8ef46bdbd50881c55f909b8f31/raw/predictions_2027.csv';
 const RES=G+'c7583b9cf49b20df969548765e2d3acb/raw/tennis_results_2027.csv';
 let preds=[],bets=[],tour='ALL';
+const API='https://api.github.com/gists/c7583b9cf49b20df969548765e2d3acb',FILE='tennis_results_2027.csv',STAKE=30;
+const RESULTS=['PENDING','WIN','LOSS','PUSH','VOID'];
+let token='';try{token=localStorage.getItem('tennisGistToken')||''}catch(e){}
+let msg='',saving=Promise.resolve();
+const id=r=>[r.logged,r.match,r.tournament,r.market].join('|');
+const cell=v=>/[",\r\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+const toCsv=rows=>{const h=Object.keys(rows[0]);return [h,...rows.map(r=>h.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n'};
+const pnl=(res,odds)=>res=='WIN'?Math.round(STAKE*(odds-1)*100)/100:res=='LOSS'?-STAKE:res=='PENDING'?'':0;
+async function gist(opt={}){const r=await fetch(API,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+ if(!r.ok)throw new Error(r.status==401?'GitHub rejected the token':r.status==403||r.status==404?'the token has no permission to edit this gist':'GitHub error '+r.status);return r.json()}
+async function readBets(){const f=(await gist()).files[FILE];if(!f)throw new Error(FILE+' not found');
+ return parse(f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content)}
+// re-read before writing, so a daily run's new bets are never overwritten with an old copy
+async function setResult(key,res){const rows=await readBets(),r=rows.find(x=>id(x)==key);
+ if(!r)throw new Error('bet no longer in the log');
+ r.result=res;r.pnl=String(pnl(res,+r.odds));
+ await gist({method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:toCsv(rows)}}})});bets=rows}
+function change(el){const key=el.dataset.k,res=el.value;el.disabled=true;msg='Saving…';editBar();
+ saving=saving.then(()=>setResult(key,res)).then(()=>{msg='Saved'},e=>{msg='Not saved: '+e.message}).then(draw)}
+function editBar(){const e=document.getElementById('edit');
+ e.innerHTML=token?`<button id="lock">Stop editing</button> <span class="dim">${esc(msg)}</span>`
+  :`<input id="tok" type="password" placeholder="GitHub token" autocomplete="off"> <button id="unlock">Edit results</button> <span class="dim">${esc(msg)}</span>`;
+ if(token)document.getElementById('lock').onclick=()=>{token='';msg='';try{localStorage.removeItem('tennisGistToken')}catch(x){}draw()};
+ else document.getElementById('unlock').onclick=async()=>{token=document.getElementById('tok').value.trim();if(!token)return;
+  try{bets=await readBets();try{localStorage.setItem('tennisGistToken',token)}catch(x){}msg=''}catch(x){token='';msg=x.message}draw()}}
+const resultCell=r=>token?`<select class="${esc(r.result)}" data-k="${esc(id(r))}">${RESULTS.map(o=>`<option${o==r.result?' selected':''}>${o}</option>`).join('')}</select>`:esc(r.result);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function parse(t){const rows=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];
@@ -56,12 +84,13 @@ function draw(){
   const x=b.filter(r=>r.market==m),n=k=>x.filter(r=>r.result==k).length,pl=x.reduce((s,r)=>s+(+r.pnl||0),0),st=30*(n('WIN')+n('LOSS')+n('PUSH'));
   return `<tr><td>${m}</td><td>${n('WIN')}</td><td>${n('LOSS')}</td><td>${n('PUSH')}</td><td>${n('PENDING')}</td><td class="${pl<0?'LOSS':'WIN'}">${pl<0?'-':''}$${Math.abs(pl).toFixed(0)}</td><td>${st?(100*pl/st).toFixed(1)+'%':'–'}</td></tr>`}));
  document.getElementById('log').innerHTML=table(['Start','Match','Market','Pick','Odds','Edge','Result','Score'],
-  b.slice().sort((a,c)=>c.start.localeCompare(a.start)).slice(0,300).map(r=>`<tr><td>${when(r.start)}</td><td>${esc(r.match)}</td><td>${esc(r.market)}</td><td>${esc(r.pick)}</td><td>${esc(r.odds)} (${esc(r.book)})</td><td>${(100*r.edge).toFixed(0)}%</td><td class="${esc(r.result)}">${esc(r.result)}</td><td>${esc(r.score)}</td></tr>`));
+  b.slice().sort((a,c)=>c.start.localeCompare(a.start)).slice(0,300).map(r=>`<tr><td>${when(r.start)}</td><td>${esc(r.match)}</td><td>${esc(r.market)}</td><td>${esc(r.pick)}</td><td>${esc(r.odds)} (${esc(r.book)})</td><td>${(100*r.edge).toFixed(0)}%</td><td class="${esc(r.result)}">${resultCell(r)}</td><td>${esc(r.score)}</td></tr>`));
+ document.querySelectorAll('#log select').forEach(x=>x.onchange=()=>change(x));editBar();
 }
-document.querySelectorAll('button').forEach(x=>x.onclick=()=>{tour=x.dataset.t;document.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y==x));draw()});
+document.querySelectorAll('button[data-t]').forEach(x=>x.onclick=()=>{tour=x.dataset.t;document.querySelectorAll('button[data-t]').forEach(y=>y.classList.toggle('on',y==x));draw()});
 (async()=>{const s=document.getElementById('status');
  try{preds=await get(PRED)}catch(e){s.className='warn';s.textContent='No predictions loaded. Has the daily workflow run successfully?';return}
- try{bets=await get(RES)}catch(e){}
+ try{bets=token?await readBets():await get(RES)}catch(e){msg=e.message;token='';try{bets=await get(RES)}catch(x){}}
  const g=preds[0]?.generated;
  if(g){const age=(Date.now()-new Date(g.replace(' ','T')+'+11:00'))/36e5;
   s.textContent=`Last updated ${g} (Sydney summer time)`+(age>30?' — OUT OF DATE: check the Actions tab':'');if(age>30)s.className='warn'}
